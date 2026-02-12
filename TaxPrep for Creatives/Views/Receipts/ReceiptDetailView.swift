@@ -45,7 +45,7 @@ struct ReceiptDetailView: View {
             }
             .padding()
         }
-        .navigationTitle("Order #\(receipt.receiptId)")
+        .navigationTitle("Order #\(receipt.receiptId, format: .number.grouping(.never))")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -54,7 +54,7 @@ struct ReceiptDetailView: View {
     private var orderHeaderSection: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Order #\(receipt.receiptId)")
+                Text("Order #\(receipt.receiptId, format: .number.grouping(.never))")
                     .font(.headline)
                 Text(receipt.createDate, style: .date)
                     .font(.subheadline)

@@ -77,6 +77,39 @@ final class DataService {
                 }
             }
 
+            // Upsert listings by listingId — updates API fields; preserves ownerPersonUUID
+            let existingListings = (try? context.fetch(FetchDescriptor<CachedListing>())) ?? []
+            let listingById = Dictionary(uniqueKeysWithValues: existingListings.map { ($0.listingId, $0) })
+
+            for listingData in envelope.listings {
+                let data = try JSONEncoder.etsyEncoder.encode(listingData)
+                let primaryImage = listingData.imageNames.first
+                if let existing = listingById[listingData.listingId] {
+                    // Update mutable API fields; preserve local ownerPersonUUID
+                    existing.jsonData         = data
+                    existing.shopId           = listingData.shopId
+                    existing.title            = listingData.title
+                    existing.priceCents       = listingData.price.amount
+                    existing.quantity         = listingData.quantity
+                    existing.isDigital        = listingData.isDigital
+                    existing.listingStateRaw  = listingData.listingState
+                    existing.primaryImageName = primaryImage
+                } else {
+                    let cached = CachedListing(
+                        listingId: listingData.listingId,
+                        jsonData: data,
+                        shopId: listingData.shopId,
+                        title: listingData.title,
+                        priceCents: listingData.price.amount,
+                        quantity: listingData.quantity,
+                        isDigital: listingData.isDigital,
+                        listingStateRaw: listingData.listingState,
+                        primaryImageName: primaryImage
+                    )
+                    context.insert(cached)
+                }
+            }
+
             try context.save()
         } catch {
             errorMessage = "Failed to load sample data: \(error.localizedDescription)"

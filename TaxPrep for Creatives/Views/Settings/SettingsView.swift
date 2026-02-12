@@ -9,6 +9,7 @@ import SwiftData
 struct SettingsView: View {
     @AppStorage("defaultTaxYear") private var defaultTaxYear: Int = Calendar.current.component(.year, from: Date())
     @Query private var cachedReceipts: [CachedReceipt]
+    @Query private var cachedListings: [CachedListing]
     @Query private var shops: [EtsyShop]
     @Environment(\.modelContext) private var modelContext
     @Environment(ShopStore.self) private var shopStore
@@ -138,6 +139,9 @@ struct SettingsView: View {
         for receipt in cachedReceipts {
             modelContext.delete(receipt)
         }
+        for listing in cachedListings {
+            modelContext.delete(listing)
+        }
         for shop in shops {
             modelContext.delete(shop)
         }
@@ -150,6 +154,6 @@ struct SettingsView: View {
 
 #Preview {
     SettingsView()
-        .modelContainer(for: [CachedReceipt.self, EtsyShop.self], inMemory: true)
+        .modelContainer(for: [CachedReceipt.self, CachedListing.self, EtsyShop.self, Person.self], inMemory: true)
         .environment(ShopStore())
 }

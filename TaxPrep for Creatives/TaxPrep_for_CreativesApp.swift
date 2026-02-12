@@ -13,6 +13,7 @@ struct TaxPrep_for_CreativesApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             CachedReceipt.self,
+            CachedListing.self,
             Person.self,
             EtsyShop.self,
         ])

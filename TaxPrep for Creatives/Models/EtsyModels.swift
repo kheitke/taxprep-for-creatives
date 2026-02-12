@@ -218,6 +218,30 @@ struct TaxYearSummary {
     }
 }
 
+// MARK: - Listing data (for sample data loading)
+
+/// Codable mirror of a listing entry in SampleData.json.
+/// Maps directly from Etsy API v3 listing fields via convertFromSnakeCase.
+struct ListingData: Codable, Identifiable {
+    let listingId: Int
+    let shopId: Int
+    let title: String
+    let description: String
+    let price: Money
+    /// Current stock quantity.
+    let quantity: Int
+    let isDigital: Bool
+    /// Listing state: "active", "inactive", or "draft".
+    let listingState: String
+    /// ShopImageResolver-compatible image name strings (bundle://, asset://, https://).
+    let imageNames: [String]
+    let tags: [String]
+    /// Future Etsy API field for the seller/owner user ID. Null in sample data.
+    let ownerPersonId: Int?
+
+    var id: Int { listingId }
+}
+
 // MARK: - Shop data (for sample data loading)
 
 /// Codable mirror of a shop entry in SampleData.json.
@@ -236,8 +260,9 @@ struct ShopData: Codable {
 
 // MARK: - Bundle envelope
 
-/// Wrapper for decoding SampleData.json (top-level keys: "receipts" and "shops").
+/// Wrapper for decoding SampleData.json (top-level keys: "receipts", "shops", "listings").
 struct SampleDataEnvelope: Codable {
     let receipts: [Receipt]
     let shops: [ShopData]
+    let listings: [ListingData]
 }

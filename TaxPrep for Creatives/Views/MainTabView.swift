@@ -23,6 +23,10 @@ struct MainTabView: View {
                 }
             }
 
+            Tab("Listings", systemImage: "tag") {
+                ListingListView()
+            }
+
             Tab("Tax Summary", systemImage: "chart.bar.doc.horizontal") {
                 TaxSummaryView()
             }
@@ -50,6 +54,6 @@ struct MainTabView: View {
 
 #Preview {
     MainTabView()
-        .modelContainer(for: [CachedReceipt.self, EtsyShop.self], inMemory: true)
+        .modelContainer(for: [CachedReceipt.self, CachedListing.self, EtsyShop.self, Person.self], inMemory: true)
         .environment(ShopStore())
 }

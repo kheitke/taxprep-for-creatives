@@ -14,10 +14,54 @@ struct ShopDetailView: View {
     @Environment(ShopStore.self) private var shopStore
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Person.createdAt) private var allPeople: [Person]
+    @Query private var allCachedReceipts: [CachedReceipt]
 
     @State private var showingConnectAlert = false
     /// Which team role the people picker is adding for.
     @State private var addingRole: TeamRole? = nil
+    /// Sort mode for the Top Sellers section.
+    @State private var topSellerSort: TopSellerSort = .revenue
+
+    enum TopSellerSort: String, CaseIterable {
+        case revenue = "Revenue"
+        case unitsSold = "Units Sold"
+    }
+
+    /// Aggregated top-seller rows for this shop, sorted by the current sort mode.
+    private struct SellerRow: Identifiable {
+        let id: Int           // listingId
+        let title: String
+        let unitsSold: Int
+        let revenue: Double
+    }
+
+    private var topSellers: [SellerRow] {
+        let shopReceipts = allCachedReceipts
+            .filter { $0.shopId == shop.shopId }
+            .compactMap { $0.toReceipt() }
+
+        // Aggregate by listingId across all transactions
+        var byListing: [Int: (title: String, units: Int, revenue: Double)] = [:]
+        for receipt in shopReceipts {
+            for tx in receipt.transactions {
+                let existing = byListing[tx.listingId]
+                byListing[tx.listingId] = (
+                    title: tx.title,
+                    units: (existing?.units ?? 0) + tx.quantity,
+                    revenue: (existing?.revenue ?? 0) + tx.lineTotal
+                )
+            }
+        }
+
+        let rows = byListing.map { id, value in
+            SellerRow(id: id, title: value.title, unitsSold: value.units, revenue: value.revenue)
+        }
+
+        switch topSellerSort {
+        case .revenue:   return rows.sorted { $0.revenue > $1.revenue }
+        case .unitsSold: return rows.sorted { $0.unitsSold > $1.unitsSold }
+        }
+    }
 
     enum TeamRole: Identifiable {
         case owner, collaborator
@@ -35,6 +79,7 @@ struct ShopDetailView: View {
                 infoSection
                     .padding(.top, 8)
                 teamSection
+                topSellersSection
                 connectSection
             }
         }
@@ -257,6 +302,71 @@ struct ShopDetailView: View {
                 Text(label)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 6)
+    }
+
+    // MARK: - Top Sellers
+
+    private var topSellersSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Top Sellers")
+                    .font(.headline)
+                Spacer()
+                Picker("Sort by", selection: $topSellerSort) {
+                    ForEach(TopSellerSort.allCases, id: \.self) {
+                        Text($0.rawValue).tag($0)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 180)
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 10)
+
+            if topSellers.isEmpty {
+                Text("No sales data yet.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal)
+                    .padding(.bottom, 8)
+            } else {
+                ForEach(Array(topSellers.prefix(10).enumerated()), id: \.element.id) { index, row in
+                    topSellerRow(row, rank: index + 1)
+                }
+            }
+        }
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func topSellerRow(_ row: SellerRow, rank: Int) -> some View {
+        HStack(spacing: 12) {
+            // Rank badge
+            Text("\(rank)")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.secondary)
+                .frame(width: 24, alignment: .center)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.title)
+                    .font(.subheadline.weight(.medium))
+                    .lineLimit(1)
+                HStack(spacing: 8) {
+                    Label("\(row.unitsSold) sold", systemImage: "shippingbox")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text("·")
+                        .foregroundStyle(.secondary)
+                        .font(.caption)
+                    Text(row.revenue, format: .currency(code: "USD"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer()
         }

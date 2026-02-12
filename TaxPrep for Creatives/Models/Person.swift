@@ -16,11 +16,15 @@ final class Person {
     /// JPEG-compressed avatar, resized to at most 500×500 before storage.
     var avatarData: Data?
     var createdAt: Date
+    /// Stable identifier used to reference this Person from other models (e.g. CachedListing.ownerPersonUUID).
+    /// More reliable than persistentModelID across store migrations.
+    @Attribute(.unique) var personUUID: UUID
 
     init(name: String, avatarData: Data? = nil) {
         self.name       = name
         self.avatarData = avatarData
         self.createdAt  = Date()
+        self.personUUID = UUID()
     }
 
     /// Decoded avatar image for display.
