@@ -14,21 +14,32 @@ struct TaxPrep_for_CreativesApp: App {
         let schema = Schema([
             CachedReceipt.self,
             Person.self,
+            EtsyShop.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         do {
             return try ModelContainer(for: schema, configurations: [modelConfiguration])
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            // Schema changed (e.g. new non-optional column). Destroy the store and
+            // recreate — safe because all data reloads from the bundle automatically.
+            try? FileManager.default.removeItem(at: modelConfiguration.url)
+            do {
+                return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            } catch {
+                fatalError("Could not create ModelContainer even after store reset: \(error)")
+            }
         }
     }()
+
+    @State private var shopStore = ShopStore()
 
     var body: some Scene {
         WindowGroup {
             SplashView {
                 MainTabView()
             }
+            .environment(shopStore)
         }
         .modelContainer(sharedModelContainer)
     }

@@ -31,6 +31,9 @@ final class CachedReceipt {
     /// Order status string, available without decoding jsonData.
     var statusRaw: String
 
+    /// Etsy shop ID this receipt belongs to. Indexed via @Index macro for fast filtering by shop.
+    var shopId: Int
+
     init(
         receiptId: Int,
         jsonData: Data,
@@ -38,7 +41,8 @@ final class CachedReceipt {
         createTimestamp: Date,
         grandtotalCents: Int,
         buyerName: String,
-        statusRaw: String
+        statusRaw: String,
+        shopId: Int
     ) {
         self.receiptId = receiptId
         self.jsonData = jsonData
@@ -47,6 +51,7 @@ final class CachedReceipt {
         self.grandtotalCents = grandtotalCents
         self.buyerName = buyerName
         self.statusRaw = statusRaw
+        self.shopId = shopId
     }
 
     /// Decode the full Receipt struct from stored JSON.

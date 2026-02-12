@@ -21,7 +21,8 @@ final class ReceiptsViewModel {
     var receipts: [Receipt] = []
 
     /// Updates the receipts and available years from fresh SwiftData query results.
-    func update(from cached: [CachedReceipt], availableYears: [Int]) {
+    /// Pass `shopId` to filter receipts to a specific shop; nil shows all shops.
+    func update(from cached: [CachedReceipt], availableYears: [Int], shopId: Int? = nil) {
         self.availableYears = availableYears
 
         // Default to most recent year if selected year has no data
@@ -30,7 +31,7 @@ final class ReceiptsViewModel {
         }
 
         self.receipts = cached
-            .filter { $0.year == selectedYear }
+            .filter { $0.year == selectedYear && (shopId == nil || $0.shopId == shopId) }
             .compactMap { $0.toReceipt() }
             .sorted { $0.createTimestamp > $1.createTimestamp }
     }

@@ -10,6 +10,7 @@ import SwiftData
 
 struct ReceiptListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(ShopStore.self) private var shopStore
 
     // SwiftData query — fetches all cached receipts, newest first
     @Query(sort: \CachedReceipt.createTimestamp, order: .reverse)
@@ -18,9 +19,16 @@ struct ReceiptListView: View {
     @State private var viewModel = ReceiptsViewModel()
     @State private var dataService = DataService()
     @State private var searchText = ""
+    @State private var showingShopSwitcher = false
+
+    private var selectedShopId: Int? { shopStore.selectedShop?.shopId }
 
     private var availableYears: [Int] {
-        Array(Set(cachedReceipts.map(\.year))).sorted(by: >)
+        Array(Set(
+            cachedReceipts
+                .filter { selectedShopId == nil || $0.shopId == selectedShopId }
+                .map(\.year)
+        )).sorted(by: >)
     }
 
     private var displayedReceipts: [Receipt] {
@@ -40,23 +48,47 @@ struct ReceiptListView: View {
         .navigationTitle("Receipts")
         .searchable(text: $searchText, prompt: "Search by name or order ID")
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Button { showingShopSwitcher = true } label: {
+                    VStack(spacing: 1) {
+                        Text("Receipts")
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        HStack(spacing: 3) {
+                            Text(shopStore.selectedShop?.title ?? "No Shop")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 8, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 yearPickerButton
                 shareButton
             }
+        }
+        .sheet(isPresented: $showingShopSwitcher) {
+            ShopSwitcherSheet()
         }
         .task {
             // Load sample data on first launch (no-op if already loaded)
             await dataService.loadSampleDataIfNeeded(context: modelContext)
         }
         .onChange(of: cachedReceipts) { _, _ in
-            viewModel.update(from: cachedReceipts, availableYears: availableYears)
+            viewModel.update(from: cachedReceipts, availableYears: availableYears, shopId: selectedShopId)
         }
         .onChange(of: viewModel.selectedYear) {
-            viewModel.update(from: cachedReceipts, availableYears: availableYears)
+            viewModel.update(from: cachedReceipts, availableYears: availableYears, shopId: selectedShopId)
+        }
+        .onChange(of: selectedShopId) { _, _ in
+            viewModel.update(from: cachedReceipts, availableYears: availableYears, shopId: selectedShopId)
         }
         .onAppear {
-            viewModel.update(from: cachedReceipts, availableYears: availableYears)
+            viewModel.update(from: cachedReceipts, availableYears: availableYears, shopId: selectedShopId)
         }
         .alert("Error", isPresented: .constant(dataService.errorMessage != nil)) {
             Button("OK") {}

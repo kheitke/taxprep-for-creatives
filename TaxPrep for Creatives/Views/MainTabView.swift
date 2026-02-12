@@ -8,8 +8,15 @@ import SwiftUI
 import SwiftData
 
 struct MainTabView: View {
+    @Environment(ShopStore.self) private var shopStore
+    @Query(sort: \EtsyShop.createdAt) private var shops: [EtsyShop]
+
     var body: some View {
         TabView {
+            Tab("Shops", systemImage: "storefront") {
+                ShopsView()
+            }
+
             Tab("Receipts", systemImage: "list.bullet.rectangle.portrait") {
                 NavigationStack {
                     ReceiptListView()
@@ -30,6 +37,12 @@ struct MainTabView: View {
                 SettingsView()
             }
         }
+        .onAppear {
+            shopStore.restoreSelection(from: shops)
+        }
+        .onChange(of: shops) { _, newShops in
+            shopStore.restoreSelection(from: newShops)
+        }
     }
 }
 
@@ -37,5 +50,6 @@ struct MainTabView: View {
 
 #Preview {
     MainTabView()
-        .modelContainer(for: CachedReceipt.self, inMemory: true)
+        .modelContainer(for: [CachedReceipt.self, EtsyShop.self], inMemory: true)
+        .environment(ShopStore())
 }

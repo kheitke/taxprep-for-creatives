@@ -9,7 +9,9 @@ import SwiftData
 struct SettingsView: View {
     @AppStorage("defaultTaxYear") private var defaultTaxYear: Int = Calendar.current.component(.year, from: Date())
     @Query private var cachedReceipts: [CachedReceipt]
+    @Query private var shops: [EtsyShop]
     @Environment(\.modelContext) private var modelContext
+    @Environment(ShopStore.self) private var shopStore
     @State private var showingClearConfirmation = false
 
     private var availableYears: [Int] {
@@ -30,6 +32,21 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // MARK: Current Shop
+                if let shop = shopStore.selectedShop {
+                    Section {
+                        LabeledContent("Active Shop", value: shop.title)
+                        LabeledContent("Shop Handle", value: "@\(shop.shopName)")
+                        if shops.count > 1 {
+                            LabeledContent("Total Shops", value: "\(shops.count)")
+                        }
+                    } header: {
+                        Text("Current Shop")
+                    } footer: {
+                        Text("Switch shops from the Receipts or Tax Summary tabs, or from the Shops tab.")
+                    }
+                }
+
                 // MARK: Tax Year
                 Section {
                     if !availableYears.isEmpty {
@@ -57,12 +74,12 @@ struct SettingsView: View {
                     Button(role: .destructive) {
                         showingClearConfirmation = true
                     } label: {
-                        Label("Clear All Cached Data", systemImage: "trash")
+                        Label("Clear All Data", systemImage: "trash")
                     }
                 } header: {
                     Text("Data")
                 } footer: {
-                    Text("Clearing the cache removes all locally stored receipts. The app will reload sample data on next launch.")
+                    Text("Clearing the cache removes all locally stored receipts and shops. The app will reload sample data on next launch.")
                 }
 
                 // MARK: Etsy Fees
@@ -97,7 +114,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .confirmationDialog(
-                "Clear All Cached Data?",
+                "Clear All Data?",
                 isPresented: $showingClearConfirmation,
                 titleVisibility: .visible
             ) {
@@ -106,7 +123,7 @@ struct SettingsView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This will remove all \(cachedReceipts.count) cached receipts. Sample data will reload automatically on next launch.")
+                Text("This will remove all \(cachedReceipts.count) cached receipts and \(shops.count) shops. Sample data will reload automatically on next launch.")
             }
         }
     }
@@ -121,6 +138,10 @@ struct SettingsView: View {
         for receipt in cachedReceipts {
             modelContext.delete(receipt)
         }
+        for shop in shops {
+            modelContext.delete(shop)
+        }
+        shopStore.selectedShop = nil
         try? modelContext.save()
     }
 }
@@ -129,5 +150,6 @@ struct SettingsView: View {
 
 #Preview {
     SettingsView()
-        .modelContainer(for: CachedReceipt.self, inMemory: true)
+        .modelContainer(for: [CachedReceipt.self, EtsyShop.self], inMemory: true)
+        .environment(ShopStore())
 }

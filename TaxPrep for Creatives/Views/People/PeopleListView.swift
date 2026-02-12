@@ -8,6 +8,7 @@ import SwiftData
 
 struct PeopleListView: View {
     @Query(sort: \Person.createdAt) private var people: [Person]
+    @Query(sort: \EtsyShop.createdAt) private var shops: [EtsyShop]
     @Environment(\.modelContext) private var modelContext
 
     /// Person currently being edited; nil = show "new" form.
@@ -45,13 +46,37 @@ struct PeopleListView: View {
     private var list: some View {
         List {
             ForEach(people) { person in
-                PersonRowView(person: person)
+                PersonRowView(person: person, roleLabel: roleLabel(for: person), roleColor: roleColor(for: person))
                     .contentShape(Rectangle())
                     .onTapGesture { editTarget = person }
             }
             .onDelete(perform: delete)
         }
         .listStyle(.plain)
+    }
+
+    // MARK: - Role helpers
+
+    private func roleLabel(for person: Person) -> String {
+        let isOwner = shops.contains { $0.owner?.persistentModelID == person.persistentModelID }
+        let isCollaborator = shops.contains { $0.collaborators.contains { $0.persistentModelID == person.persistentModelID } }
+        switch (isOwner, isCollaborator) {
+        case (true, true):  return "Owner & Collaborator"
+        case (true, false): return "Owner"
+        case (false, true): return "Collaborator"
+        default:            return "No Role"
+        }
+    }
+
+    private func roleColor(for person: Person) -> Color {
+        let isOwner = shops.contains { $0.owner?.persistentModelID == person.persistentModelID }
+        let isCollaborator = shops.contains { $0.collaborators.contains { $0.persistentModelID == person.persistentModelID } }
+        switch (isOwner, isCollaborator) {
+        case (true, true):  return .teal
+        case (true, false): return .accentColor
+        case (false, true): return .purple
+        default:            return .secondary
+        }
     }
 
     private var emptyState: some View {
@@ -79,6 +104,8 @@ struct PeopleListView: View {
 
 private struct PersonRowView: View {
     let person: Person
+    let roleLabel: String
+    let roleColor: Color
 
     var body: some View {
         HStack(spacing: 14) {
@@ -88,7 +115,7 @@ private struct PersonRowView: View {
                 Text(person.name)
                     .font(.body.weight(.medium))
                     .lineLimit(1)
-                Text(person.role.rawValue)
+                Text(roleLabel)
                     .font(.caption)
                     .foregroundStyle(roleColor)
                     .padding(.horizontal, 7)
@@ -103,14 +130,6 @@ private struct PersonRowView: View {
                 .foregroundStyle(.tertiary)
         }
         .padding(.vertical, 6)
-    }
-
-    private var roleColor: Color {
-        switch person.role {
-        case .owner:        return .accentColor
-        case .collaborator: return .purple
-        case .both:         return .teal
-        }
     }
 }
 
@@ -146,5 +165,5 @@ private struct AvatarThumbnail: View {
     NavigationStack {
         PeopleListView()
     }
-    .modelContainer(for: Person.self, inMemory: true)
+    .modelContainer(for: [Person.self, EtsyShop.self], inMemory: true)
 }

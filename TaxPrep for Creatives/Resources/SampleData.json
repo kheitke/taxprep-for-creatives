@@ -2,7 +2,7 @@
   "receipts": [
     {
       "receipt_id": 3001001,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900001,
       "buyer_email": "sarah.j@example.com",
       "name": "Sarah Johnson",
@@ -55,7 +55,7 @@
     },
     {
       "receipt_id": 3001002,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900002,
       "buyer_email": "mike.chen@example.com",
       "name": "Mike Chen",
@@ -108,7 +108,7 @@
     },
     {
       "receipt_id": 3001003,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900003,
       "buyer_email": "emma.r@example.com",
       "name": "Emma Rodriguez",
@@ -159,7 +159,7 @@
     },
     {
       "receipt_id": 3001004,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900004,
       "buyer_email": "jess.t@example.com",
       "name": "Jessica Torres",
@@ -213,7 +213,7 @@
     },
     {
       "receipt_id": 3001005,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900005,
       "buyer_email": "liam.m@example.com",
       "name": "Liam Murphy",
@@ -266,7 +266,7 @@
     },
     {
       "receipt_id": 3001006,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900006,
       "buyer_email": "priya.k@example.com",
       "name": "Priya Kapoor",
@@ -317,7 +317,7 @@
     },
     {
       "receipt_id": 3001007,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900007,
       "buyer_email": "tom.w@example.com",
       "name": "Thomas Watts",
@@ -395,7 +395,7 @@
     },
     {
       "receipt_id": 3001008,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900008,
       "buyer_email": "anna.b@example.com",
       "name": "Anna Bergström",
@@ -448,7 +448,7 @@
     },
     {
       "receipt_id": 3001009,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900009,
       "buyer_email": "david.n@example.com",
       "name": "David Nguyen",
@@ -499,7 +499,7 @@
     },
     {
       "receipt_id": 3001010,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900010,
       "buyer_email": "kate.f@example.com",
       "name": "Kate Fletcher",
@@ -552,7 +552,7 @@
     },
     {
       "receipt_id": 3002001,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900011,
       "buyer_email": "rachel.g@example.com",
       "name": "Rachel Green",
@@ -605,7 +605,7 @@
     },
     {
       "receipt_id": 3002002,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900012,
       "buyer_email": "marcus.l@example.com",
       "name": "Marcus Lee",
@@ -658,7 +658,7 @@
     },
     {
       "receipt_id": 3002003,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900013,
       "buyer_email": "sofia.p@example.com",
       "name": "Sofia Petrov",
@@ -709,7 +709,7 @@
     },
     {
       "receipt_id": 3002004,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900014,
       "buyer_email": "james.w@example.com",
       "name": "James Wilson",
@@ -762,7 +762,7 @@
     },
     {
       "receipt_id": 3002005,
-      "shop_id": 12345678,
+      "shop_id": 12345001,
       "buyer_user_id": 900015,
       "buyer_email": "claire.d@example.com",
       "name": "Claire Dubois",
@@ -812,6 +812,26 @@
         }
       ],
       "refunds": []
+    }
+  ],
+  "shops": [
+    {
+      "shop_id": 12345001,
+      "shop_name": "NicksNaks",
+      "title": "Nick's Naks",
+      "welcome_message": "Welcome to Nick's Naks! Handcrafted goods made with care.",
+      "shop_url": "https://www.etsy.com/shop/NicksNaks",
+      "icon_image_name": "bundle://nicks-icon",
+      "banner_image_name": "bundle://nicks-banner"
+    },
+    {
+      "shop_id": 12345002,
+      "shop_name": "ThePaleKingsAtelier",
+      "title": "The Pale King's Atelier",
+      "welcome_message": "Welcome to the Atelier. Please note that shipping may be delayed during the New Moon, and I cannot be held responsible for any sudden urges to challenge your friends to high-stakes board games. All items are cleansed with sage before shipping. Usually.",
+      "shop_url": "https://www.etsy.com/shop/ThePaleKingsAtelier",
+      "icon_image_name": "bundle://atelier-icon",
+      "banner_image_name": "bundle://atelier-banner"
     }
   ]
 }

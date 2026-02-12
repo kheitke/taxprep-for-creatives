@@ -218,9 +218,26 @@ struct TaxYearSummary {
     }
 }
 
+// MARK: - Shop data (for sample data loading)
+
+/// Codable mirror of a shop entry in SampleData.json.
+/// Kept separate from EtsyShop (@Model) to avoid mixing Codable with SwiftData.
+struct ShopData: Codable {
+    let shopId: Int
+    let shopName: String
+    let title: String
+    let welcomeMessage: String
+    /// Lowercase `shopUrl` so JSONDecoder.etsyDecoder maps `shop_url` → `shopUrl`
+    /// without needing custom CodingKeys.
+    let shopUrl: String
+    let iconImageName: String?
+    let bannerImageName: String?
+}
+
 // MARK: - Bundle envelope
 
-/// Wrapper for decoding SampleData.json (top-level key: "receipts")
-struct ReceiptEnvelope: Codable {
+/// Wrapper for decoding SampleData.json (top-level keys: "receipts" and "shops").
+struct SampleDataEnvelope: Codable {
     let receipts: [Receipt]
+    let shops: [ShopData]
 }

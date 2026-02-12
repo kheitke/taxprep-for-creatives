@@ -20,33 +20,63 @@ final class DataService {
 
     // MARK: - Load sample data
 
-    /// Loads sample receipts from the app bundle into SwiftData if the store is empty.
-    /// Safe to call on every app launch — is a no-op if data already exists.
+    /// Loads sample shops and receipts from the app bundle into SwiftData if empty.
+    /// Safe to call on every app launch — each section is a no-op if data already exists.
     @MainActor
     func loadSampleDataIfNeeded(context: ModelContext) async {
-        // Check if we already have data
-        let descriptor = FetchDescriptor<CachedReceipt>()
-        let existingCount = (try? context.fetchCount(descriptor)) ?? 0
-        guard existingCount == 0 else { return }
-
         isLoading = true
         defer { isLoading = false }
 
         do {
-            let receipts = try loadReceiptsFromBundle()
-            for receipt in receipts {
-                let data = try JSONEncoder.etsyEncoder.encode(receipt)
-                let cached = CachedReceipt(
-                    receiptId: receipt.receiptId,
-                    jsonData: data,
-                    year: receipt.taxYear,
-                    createTimestamp: receipt.createDate,
-                    grandtotalCents: receipt.grandtotal.amount,
-                    buyerName: receipt.name,
-                    statusRaw: receipt.status.rawValue
-                )
-                context.insert(cached)
+            let envelope = try loadEnvelopeFromBundle()
+
+            // Upsert shops by shopId — updates existing records so JSON changes
+            // (e.g. new image URLs) propagate without requiring a store wipe.
+            let existingShops = (try? context.fetch(FetchDescriptor<EtsyShop>())) ?? []
+            let shopById = Dictionary(uniqueKeysWithValues: existingShops.map { ($0.shopId, $0) })
+
+            for shopData in envelope.shops {
+                if let existing = shopById[shopData.shopId] {
+                    // Update mutable Etsy API fields; preserve local fields (owner, collaborators)
+                    existing.shopName       = shopData.shopName
+                    existing.title          = shopData.title
+                    existing.welcomeMessage = shopData.welcomeMessage
+                    existing.shopUrl        = shopData.shopUrl
+                    existing.iconImageName  = shopData.iconImageName
+                    existing.bannerImageName = shopData.bannerImageName
+                } else {
+                    let shop = EtsyShop(
+                        shopId: shopData.shopId,
+                        shopName: shopData.shopName,
+                        title: shopData.title,
+                        welcomeMessage: shopData.welcomeMessage,
+                        shopUrl: shopData.shopUrl,
+                        iconImageName: shopData.iconImageName,
+                        bannerImageName: shopData.bannerImageName
+                    )
+                    context.insert(shop)
+                }
             }
+
+            // Load receipts if none exist yet
+            let receiptCount = (try? context.fetchCount(FetchDescriptor<CachedReceipt>())) ?? 0
+            if receiptCount == 0 {
+                for receipt in envelope.receipts {
+                    let data = try JSONEncoder.etsyEncoder.encode(receipt)
+                    let cached = CachedReceipt(
+                        receiptId: receipt.receiptId,
+                        jsonData: data,
+                        year: receipt.taxYear,
+                        createTimestamp: receipt.createDate,
+                        grandtotalCents: receipt.grandtotal.amount,
+                        buyerName: receipt.name,
+                        statusRaw: receipt.status.rawValue,
+                        shopId: receipt.shopId
+                    )
+                    context.insert(cached)
+                }
+            }
+
             try context.save()
         } catch {
             errorMessage = "Failed to load sample data: \(error.localizedDescription)"
@@ -55,13 +85,12 @@ final class DataService {
 
     // MARK: - Bundle loading
 
-    private func loadReceiptsFromBundle() throws -> [Receipt] {
+    private func loadEnvelopeFromBundle() throws -> SampleDataEnvelope {
         guard let url = Bundle.main.url(forResource: "SampleData", withExtension: "json") else {
             throw DataServiceError.bundleFileNotFound
         }
         let data = try Data(contentsOf: url)
-        let envelope = try JSONDecoder.etsyDecoder.decode(ReceiptEnvelope.self, from: data)
-        return envelope.receipts
+        return try JSONDecoder.etsyDecoder.decode(SampleDataEnvelope.self, from: data)
     }
 
     // MARK: - CSV Export

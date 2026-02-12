@@ -9,15 +9,25 @@ import SwiftData
 
 struct TaxSummaryView: View {
     @Query private var cachedReceipts: [CachedReceipt]
+    @Environment(ShopStore.self) private var shopStore
     @State private var viewModel = TaxSummaryViewModel()
     @State private var dataService = DataService()
+    @State private var showingShopSwitcher = false
+
+    private var selectedShopId: Int? { shopStore.selectedShop?.shopId }
 
     private var availableYears: [Int] {
-        Array(Set(cachedReceipts.map(\.year))).sorted(by: >)
+        Array(Set(
+            cachedReceipts
+                .filter { selectedShopId == nil || $0.shopId == selectedShopId }
+                .map(\.year)
+        )).sorted(by: >)
     }
 
     private var allReceipts: [Receipt] {
-        cachedReceipts.compactMap { $0.toReceipt() }
+        cachedReceipts
+            .filter { selectedShopId == nil || $0.shopId == selectedShopId }
+            .compactMap { $0.toReceipt() }
     }
 
     var body: some View {
@@ -91,15 +101,39 @@ struct TaxSummaryView: View {
             }
             .navigationTitle("Tax Summary")
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Button { showingShopSwitcher = true } label: {
+                        VStack(spacing: 1) {
+                            Text("Tax Summary")
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+                            HStack(spacing: 3) {
+                                Text(shopStore.selectedShop?.title ?? "No Shop")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.system(size: 8, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     yearPickerMenu
                 }
+            }
+            .sheet(isPresented: $showingShopSwitcher) {
+                ShopSwitcherSheet()
             }
         }
         .onChange(of: cachedReceipts) { _, _ in
             viewModel.update(receipts: allReceipts, availableYears: availableYears)
         }
         .onChange(of: viewModel.selectedYear) {
+            viewModel.update(receipts: allReceipts, availableYears: availableYears)
+        }
+        .onChange(of: selectedShopId) { _, _ in
             viewModel.update(receipts: allReceipts, availableYears: availableYears)
         }
         .onAppear {

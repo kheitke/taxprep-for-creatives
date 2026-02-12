@@ -19,11 +19,11 @@ struct PersonFormView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \EtsyShop.createdAt) private var shops: [EtsyShop]
 
     // MARK: - Form state
 
     @State private var name: String
-    @State private var role: PersonRole
     @State private var avatarImage: UIImage?
 
     @State private var pickerItem: PhotosPickerItem?
@@ -36,7 +36,6 @@ struct PersonFormView: View {
     init(person: Person?) {
         self.person  = person
         _name        = State(initialValue: person?.name ?? "")
-        _role        = State(initialValue: person?.role ?? .owner)
         _avatarImage = State(initialValue: person?.avatarImage)
     }
 
@@ -47,6 +46,7 @@ struct PersonFormView: View {
             Form {
                 avatarSection
                 detailsSection
+                rolesSection
             }
             .navigationTitle(person == nil ? "New Person" : "Edit Person")
             .navigationBarTitleDisplayMode(.inline)
@@ -94,13 +94,52 @@ struct PersonFormView: View {
         Section("Profile") {
             TextField("Full name", text: $name)
                 .textContentType(.name)
+        }
+    }
 
-            Picker("Role", selection: $role) {
-                ForEach(PersonRole.allCases, id: \.self) { r in
-                    Text(r.rawValue).tag(r)
+    /// Read-only section showing each shop where this person has a role.
+    @ViewBuilder
+    private var rolesSection: some View {
+        // Only show for existing persons (new persons haven't been saved yet)
+        if let person {
+            Section {
+                let roleEntries = shopRoles(for: person)
+                if roleEntries.isEmpty {
+                    Text("None")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(roleEntries, id: \.shopId) { entry in
+                        LabeledContent(entry.shopTitle, value: entry.roleLabel)
+                    }
                 }
+            } header: {
+                Text("Roles")
+            } footer: {
+                Text("Roles are managed from each shop's Team section.")
             }
         }
+    }
+
+    private struct RoleEntry {
+        let shopId: Int
+        let shopTitle: String
+        let roleLabel: String
+    }
+
+    private func shopRoles(for person: Person) -> [RoleEntry] {
+        var entries: [RoleEntry] = []
+        for shop in shops {
+            let isOwner = shop.owner?.persistentModelID == person.persistentModelID
+            let isCollaborator = shop.collaborators.contains { $0.persistentModelID == person.persistentModelID }
+            if isOwner && isCollaborator {
+                entries.append(RoleEntry(shopId: shop.shopId, shopTitle: shop.title, roleLabel: "Owner & Collaborator"))
+            } else if isOwner {
+                entries.append(RoleEntry(shopId: shop.shopId, shopTitle: shop.title, roleLabel: "Owner"))
+            } else if isCollaborator {
+                entries.append(RoleEntry(shopId: shop.shopId, shopTitle: shop.title, roleLabel: "Collaborator"))
+            }
+        }
+        return entries
     }
 
     // MARK: - Helpers
@@ -121,10 +160,9 @@ struct PersonFormView: View {
 
         if let person {
             person.name       = trimmed
-            person.role       = role
             person.avatarData = data
         } else {
-            modelContext.insert(Person(name: trimmed, role: role, avatarData: data))
+            modelContext.insert(Person(name: trimmed, avatarData: data))
         }
 
         try? modelContext.save()
@@ -219,5 +257,5 @@ private struct AvatarWell: View {
 
 #Preview("New Person") {
     PersonFormView(person: nil)
-        .modelContainer(for: Person.self, inMemory: true)
+        .modelContainer(for: [Person.self, EtsyShop.self], inMemory: true)
 }
