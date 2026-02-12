@@ -6,11 +6,40 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		3D0A33212F3E209900010A47 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3D131AF92F3AB66B00FFFDB7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3D131B002F3AB66B00FFFDB7;
+			remoteInfo = "TaxPrep for Creatives";
+		};
+		3D0A33302F3E20FA00010A47 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3D131AF92F3AB66B00FFFDB7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3D131B002F3AB66B00FFFDB7;
+			remoteInfo = "TaxPrep for Creatives";
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		3D0A331D2F3E209900010A47 /* TaxPrep for CreativesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "TaxPrep for CreativesTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D0A332A2F3E20FA00010A47 /* TaxPrep for CreativesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "TaxPrep for CreativesUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3D131B012F3AB66B00FFFDB7 /* TaxPrep for Creatives.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "TaxPrep for Creatives.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		3D0A331E2F3E209900010A47 /* TaxPrep for CreativesTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "TaxPrep for CreativesTests";
+			sourceTree = "<group>";
+		};
+		3D0A332B2F3E20FA00010A47 /* TaxPrep for CreativesUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "TaxPrep for CreativesUITests";
+			sourceTree = "<group>";
+		};
 		3D131B032F3AB66B00FFFDB7 /* TaxPrep for Creatives */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "TaxPrep for Creatives";
@@ -19,6 +48,20 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		3D0A331A2F3E209900010A47 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3D0A33272F3E20FA00010A47 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3D131AFE2F3AB66B00FFFDB7 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -33,6 +76,8 @@
 			isa = PBXGroup;
 			children = (
 				3D131B032F3AB66B00FFFDB7 /* TaxPrep for Creatives */,
+				3D0A331E2F3E209900010A47 /* TaxPrep for CreativesTests */,
+				3D0A332B2F3E20FA00010A47 /* TaxPrep for CreativesUITests */,
 				3D131B022F3AB66B00FFFDB7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +86,8 @@
 			isa = PBXGroup;
 			children = (
 				3D131B012F3AB66B00FFFDB7 /* TaxPrep for Creatives.app */,
+				3D0A331D2F3E209900010A47 /* TaxPrep for CreativesTests.xctest */,
+				3D0A332A2F3E20FA00010A47 /* TaxPrep for CreativesUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,6 +95,52 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		3D0A331C2F3E209900010A47 /* TaxPrep for CreativesTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3D0A33232F3E209900010A47 /* Build configuration list for PBXNativeTarget "TaxPrep for CreativesTests" */;
+			buildPhases = (
+				3D0A33192F3E209900010A47 /* Sources */,
+				3D0A331A2F3E209900010A47 /* Frameworks */,
+				3D0A331B2F3E209900010A47 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3D0A33222F3E209900010A47 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				3D0A331E2F3E209900010A47 /* TaxPrep for CreativesTests */,
+			);
+			name = "TaxPrep for CreativesTests";
+			packageProductDependencies = (
+			);
+			productName = "TaxPrep for CreativesTests";
+			productReference = 3D0A331D2F3E209900010A47 /* TaxPrep for CreativesTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		3D0A33292F3E20FA00010A47 /* TaxPrep for CreativesUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3D0A33322F3E20FA00010A47 /* Build configuration list for PBXNativeTarget "TaxPrep for CreativesUITests" */;
+			buildPhases = (
+				3D0A33262F3E20FA00010A47 /* Sources */,
+				3D0A33272F3E20FA00010A47 /* Frameworks */,
+				3D0A33282F3E20FA00010A47 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3D0A33312F3E20FA00010A47 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				3D0A332B2F3E20FA00010A47 /* TaxPrep for CreativesUITests */,
+			);
+			name = "TaxPrep for CreativesUITests";
+			packageProductDependencies = (
+			);
+			productName = "TaxPrep for CreativesUITests";
+			productReference = 3D0A332A2F3E20FA00010A47 /* TaxPrep for CreativesUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		3D131B002F3AB66B00FFFDB7 /* TaxPrep for Creatives */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 3D131B0E2F3AB66C00FFFDB7 /* Build configuration list for PBXNativeTarget "TaxPrep for Creatives" */;
@@ -80,6 +173,14 @@
 				LastSwiftUpdateCheck = 2630;
 				LastUpgradeCheck = 2630;
 				TargetAttributes = {
+					3D0A331C2F3E209900010A47 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 3D131B002F3AB66B00FFFDB7;
+					};
+					3D0A33292F3E20FA00010A47 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 3D131B002F3AB66B00FFFDB7;
+					};
 					3D131B002F3AB66B00FFFDB7 = {
 						CreatedOnToolsVersion = 26.3;
 					};
@@ -100,11 +201,27 @@
 			projectRoot = "";
 			targets = (
 				3D131B002F3AB66B00FFFDB7 /* TaxPrep for Creatives */,
+				3D0A331C2F3E209900010A47 /* TaxPrep for CreativesTests */,
+				3D0A33292F3E20FA00010A47 /* TaxPrep for CreativesUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		3D0A331B2F3E209900010A47 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3D0A33282F3E20FA00010A47 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3D131AFF2F3AB66B00FFFDB7 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -115,6 +232,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		3D0A33192F3E209900010A47 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3D0A33262F3E20FA00010A47 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3D131AFD2F3AB66B00FFFDB7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -124,7 +255,102 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		3D0A33222F3E209900010A47 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3D131B002F3AB66B00FFFDB7 /* TaxPrep for Creatives */;
+			targetProxy = 3D0A33212F3E209900010A47 /* PBXContainerItemProxy */;
+		};
+		3D0A33312F3E20FA00010A47 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3D131B002F3AB66B00FFFDB7 /* TaxPrep for Creatives */;
+			targetProxy = 3D0A33302F3E20FA00010A47 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		3D0A33242F3E209900010A47 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 564WYTP7DQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.heitke.ken.TaxPrep-for-CreativesTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TaxPrep for Creatives.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TaxPrep for Creatives";
+			};
+			name = Debug;
+		};
+		3D0A33252F3E209900010A47 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 564WYTP7DQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.heitke.ken.TaxPrep-for-CreativesTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TaxPrep for Creatives.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TaxPrep for Creatives";
+			};
+			name = Release;
+		};
+		3D0A33332F3E20FA00010A47 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 564WYTP7DQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.heitke.ken.TaxPrep-for-CreativesUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "TaxPrep for Creatives";
+			};
+			name = Debug;
+		};
+		3D0A33342F3E20FA00010A47 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 564WYTP7DQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.heitke.ken.TaxPrep-for-CreativesUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "TaxPrep for Creatives";
+			};
+			name = Release;
+		};
 		3D131B0C2F3AB66C00FFFDB7 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -315,6 +541,24 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		3D0A33232F3E209900010A47 /* Build configuration list for PBXNativeTarget "TaxPrep for CreativesTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3D0A33242F3E209900010A47 /* Debug */,
+				3D0A33252F3E209900010A47 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3D0A33322F3E20FA00010A47 /* Build configuration list for PBXNativeTarget "TaxPrep for CreativesUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3D0A33332F3E20FA00010A47 /* Debug */,
+				3D0A33342F3E20FA00010A47 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		3D131AFC2F3AB66B00FFFDB7 /* Build configuration list for PBXProject "TaxPrep for Creatives" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
