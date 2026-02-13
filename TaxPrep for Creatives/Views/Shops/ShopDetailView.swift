@@ -15,12 +15,16 @@ struct ShopDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Person.createdAt) private var allPeople: [Person]
     @Query private var allCachedReceipts: [CachedReceipt]
+    @Query private var allAccounts: [FinancialAccount]
 
     @State private var showingConnectAlert = false
     /// Which team role the people picker is adding for.
     @State private var addingRole: TeamRole? = nil
     /// Sort mode for the Top Sellers section.
     @State private var topSellerSort: TopSellerSort = .revenue
+    /// Controls the add/edit account sheet.
+    @State private var editingAccount: FinancialAccount? = nil
+    @State private var showingAddAccount = false
 
     enum TopSellerSort: String, CaseIterable {
         case revenue = "Revenue"
@@ -72,6 +76,19 @@ struct ShopDetailView: View {
         shopStore.selectedShop?.shopId == shop.shopId
     }
 
+    /// Financial accounts belonging to this shop.
+    private var shopAccounts: [FinancialAccount] {
+        allAccounts
+            .filter { $0.shopId == shop.shopId }
+            .sorted { $0.createdAt < $1.createdAt }
+    }
+
+    /// The Person responsible for a given account, looked up by UUID.
+    private func responsiblePerson(for account: FinancialAccount) -> Person? {
+        guard let uuid = account.responsiblePersonUUID else { return nil }
+        return allPeople.first { $0.personUUID.uuidString == uuid }
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -79,6 +96,7 @@ struct ShopDetailView: View {
                 infoSection
                     .padding(.top, 8)
                 teamSection
+                financialAccountsSection
                 topSellersSection
                 connectSection
             }
@@ -113,6 +131,12 @@ struct ShopDetailView: View {
             ) { selected in
                 assignPerson(selected, as: role)
             }
+        }
+        .sheet(isPresented: $showingAddAccount) {
+            AccountFormSheet(shopId: shop.shopId, allPeople: allPeople, account: nil)
+        }
+        .sheet(item: $editingAccount) { account in
+            AccountFormSheet(shopId: shop.shopId, allPeople: allPeople, account: account)
         }
     }
 
@@ -309,6 +333,110 @@ struct ShopDetailView: View {
         .padding(.vertical, 6)
     }
 
+    // MARK: - Financial Accounts
+
+    private var financialAccountsSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Financial Accounts")
+                    .font(.headline)
+                Spacer()
+                Button {
+                    showingAddAccount = true
+                } label: {
+                    Label("Add Account", systemImage: "plus.circle")
+                        .font(.subheadline)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 10)
+
+            if shopAccounts.isEmpty {
+                Text("No accounts linked yet.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal)
+                    .padding(.bottom, 8)
+            } else {
+                ForEach(shopAccounts) { account in
+                    accountRow(account)
+                        .contentShape(Rectangle())
+                        .onTapGesture { editingAccount = account }
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) {
+                                deleteAccount(account)
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
+                }
+            }
+        }
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func accountRow(_ account: FinancialAccount) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: account.accountType.systemImage)
+                .font(.title3)
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 40, height: 40)
+                .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(account.displayName)
+                    .font(.subheadline.weight(.medium))
+                HStack(spacing: 6) {
+                    Text(account.accountType.label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if let person = responsiblePerson(for: account) {
+                        Text("·")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(person.name)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Spacer()
+            // Deposit / expense badge on the right
+            if let uuidString = account.accountUUID.uuidString as String?,
+               shop.depositAccountUUID == uuidString {
+                Text("Deposits")
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 7).padding(.vertical, 3)
+                    .background(Color.green.opacity(0.15), in: Capsule())
+                    .foregroundStyle(.green)
+            } else if shop.expenseAccountUUID == account.accountUUID.uuidString {
+                Text("Expenses")
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 7).padding(.vertical, 3)
+                    .background(Color.orange.opacity(0.15), in: Capsule())
+                    .foregroundStyle(.orange)
+            }
+            Image(systemName: "chevron.right")
+                .font(.caption)
+                .foregroundStyle(Color(.tertiaryLabel))
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+    }
+
+    private func deleteAccount(_ account: FinancialAccount) {
+        // Clear shop references if this account was the designated deposit/expense account
+        if shop.depositAccountUUID == account.accountUUID.uuidString {
+            shop.depositAccountUUID = nil
+        }
+        if shop.expenseAccountUUID == account.accountUUID.uuidString {
+            shop.expenseAccountUUID = nil
+        }
+        modelContext.delete(account)
+        try? modelContext.save()
+    }
+
     // MARK: - Top Sellers
 
     private var topSellersSection: some View {
@@ -411,6 +539,114 @@ struct ShopDetailView: View {
             RoundedRectangle(cornerRadius: 14)
                 .strokeBorder(Color(.systemGray4), lineWidth: 1)
         )
+    }
+}
+
+// MARK: - AccountFormSheet
+
+/// Sheet for adding or editing a FinancialAccount linked to a shop.
+private struct AccountFormSheet: View {
+    let shopId: Int
+    let allPeople: [Person]
+    /// Non-nil when editing an existing account.
+    let account: FinancialAccount?
+
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var accountType: AccountType = .deposit
+    @State private var institution: String = ""
+    @State private var last4: String = ""
+    @State private var nickname: String = ""
+    @State private var responsiblePersonUUID: String? = nil
+
+    private var isEditing: Bool { account != nil }
+
+    private var isValid: Bool { !institution.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Type", selection: $accountType) {
+                        ForEach(AccountType.allCases, id: \.self) { type in
+                            Label(type.label, systemImage: type.systemImage).tag(type)
+                        }
+                    }
+                    TextField("Institution (e.g. Chase, PayPal)", text: $institution)
+                        .autocorrectionDisabled()
+                    TextField("Last 4 digits (optional)", text: $last4)
+                        .keyboardType(.numberPad)
+                    TextField("Nickname (optional)", text: $nickname)
+                } header: {
+                    Text("Account Details")
+                }
+
+                Section {
+                    Picker("Responsible Person", selection: $responsiblePersonUUID) {
+                        Text("None").tag(String?.none)
+                        ForEach(allPeople) { person in
+                            Text(person.name).tag(Optional(person.personUUID.uuidString))
+                        }
+                    }
+                } header: {
+                    Text("Responsibility")
+                } footer: {
+                    Text("The person responsible for this account. Used for per-person tax attribution.")
+                }
+            }
+            .navigationTitle(isEditing ? "Edit Account" : "Add Account")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(isEditing ? "Save" : "Add") {
+                        saveAccount()
+                        dismiss()
+                    }
+                    .disabled(!isValid)
+                }
+            }
+            .onAppear {
+                if let account {
+                    accountType           = account.accountType
+                    institution           = account.institution
+                    last4                 = account.last4 ?? ""
+                    nickname              = account.nickname ?? ""
+                    responsiblePersonUUID = account.responsiblePersonUUID
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func saveAccount() {
+        let trimmedLast4     = last4.trimmingCharacters(in: .whitespaces)
+        let trimmedNickname  = nickname.trimmingCharacters(in: .whitespaces)
+        let trimmedInstitution = institution.trimmingCharacters(in: .whitespaces)
+
+        if let account {
+            // Update existing
+            account.accountType           = accountType
+            account.institution           = trimmedInstitution
+            account.last4                 = trimmedLast4.isEmpty ? nil : trimmedLast4
+            account.nickname              = trimmedNickname.isEmpty ? nil : trimmedNickname
+            account.responsiblePersonUUID = responsiblePersonUUID
+        } else {
+            // Create new
+            let newAccount = FinancialAccount(
+                accountType: accountType,
+                institution: trimmedInstitution,
+                last4: trimmedLast4.isEmpty ? nil : trimmedLast4,
+                nickname: trimmedNickname.isEmpty ? nil : trimmedNickname,
+                responsiblePersonUUID: responsiblePersonUUID,
+                shopId: shopId
+            )
+            modelContext.insert(newAccount)
+        }
+        try? modelContext.save()
     }
 }
 

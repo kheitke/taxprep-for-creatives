@@ -37,6 +37,14 @@ final class EtsyShop {
     /// Name of a bundled image asset used as the shop banner.
     var bannerImageName: String?
 
+    // MARK: - Financial accounts (local, not from Etsy API)
+
+    /// UUID string of the FinancialAccount used for deposit (revenue) for this shop.
+    var depositAccountUUID: String?
+
+    /// UUID string of the FinancialAccount used for expenses/fees for this shop.
+    var expenseAccountUUID: String?
+
     // MARK: - Local relationships (not from Etsy API)
 
     /// The owner of this shop. Nullified (not deleted) if the Person is removed.

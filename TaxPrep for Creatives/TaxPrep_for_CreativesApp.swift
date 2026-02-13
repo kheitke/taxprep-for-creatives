@@ -16,6 +16,7 @@ struct TaxPrep_for_CreativesApp: App {
             CachedListing.self,
             Person.self,
             EtsyShop.self,
+            FinancialAccount.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
