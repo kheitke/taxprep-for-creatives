@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [ "564WYTP7DQ.com.heitke.ken.TaxPrep-for-Creatives" ],
+        "components": [
+          {
+            "/": "/etsy-auth/*",
+            "comment": "Matches any path starting with /etsy-auth/"
+          }
+        ]
+      }
+    ]
+  }
+}
